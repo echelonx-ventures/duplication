@@ -1,0 +1,53 @@
+services:
+  frontend:
+    ports:
+    - 33800:80
+    labels:
+      traefik.enable: 'true'
+      traefik.http.routers.Duplication-frontend.rule: Host(`Duplication.local`)
+      traefik.http.routers.Duplication-frontend.entrypoints: websecure
+      traefik.http.routers.Duplication-frontend.tls.certresolver: local
+      traefik.http.routers.Duplication-frontend.service: Duplication-frontend
+      traefik.http.services.Duplication-frontend.loadbalancer.server.port: '3000'
+      traefik.http.services.Duplication-frontend.loadbalancer.server.scheme: http
+      traefik.http.routers.Duplication-frontend.healthcheck.path: /
+      traefik.http.routers.Duplication-frontend.healthcheck.interval: 30s
+      traefik.http.routers.Duplication-frontend.middlewares: Duplication-headers
+      traefik.http.middlewares.Duplication-headers.headers.customrequestheaders.X-Forwarded-Proto: https
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - --spider
+      - http://localhost:80/
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+  backend:
+    ports:
+    - 33801:8000
+    labels:
+      traefik.enable: 'true'
+      traefik.http.routers.Duplication-backend.rule: Host(`backend.Duplication.local`)
+      traefik.http.routers.Duplication-backend.entrypoints: websecure
+      traefik.http.routers.Duplication-backend.tls.certresolver: local
+      traefik.http.routers.Duplication-backend.service: Duplication-backend
+      traefik.http.services.Duplication-backend.loadbalancer.server.port: '8000'
+      traefik.http.services.Duplication-backend.loadbalancer.server.scheme: http
+      traefik.http.routers.Duplication-backend.healthcheck.path: /health
+      traefik.http.routers.Duplication-backend.healthcheck.interval: 30s
+      traefik.http.routers.Duplication-backend.middlewares: Duplication-headers
+      traefik.http.middlewares.Duplication-headers.headers.customrequestheaders.X-Forwarded-Proto: https
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - --spider
+      - http://localhost:8000/health
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s

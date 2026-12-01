@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    container_name: duplication-backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ./data/logs:/app/data/logs
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    environment:
+      - APP_NAME=${APP_NAME:-Duplication Finder}
+      - APP_VERSION=${APP_VERSION:-1.0.0}
+      - APP_HOST=${APP_HOST:-0.0.0.0}
+      - APP_PORT=8000
+      - DB_PATH=/app/data/app.db
+      - SECRET_KEY=${SECRET_KEY:-changeme}
+      - ADMIN_USERNAME=${ADMIN_USERNAME:-admin}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-admin}
+      - SESSION_MAX_AGE=${SESSION_MAX_AGE:-3600}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - LOG_FILE=/app/data/logs/app.log
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:5173}
+      - MAX_SCAN_SIZE=${MAX_SCAN_SIZE:-5368709120}
+      - HASH_ALGORITHM=${HASH_ALGORITHM:-sha256}
+      - HASH_CHUNK_SIZE=${HASH_CHUNK_SIZE:-65536}
+      - SESSION_CLEANUP_INTERVAL=${SESSION_CLEANUP_INTERVAL:-3600}
+      - MAX_SESSIONS=${MAX_SESSIONS:-100}
+      - RATE_LIMIT=${RATE_LIMIT:-100}
+      - RATE_LIMIT_WINDOW=${RATE_LIMIT_WINDOW:-3600}
+      - CLOUD_SOURCES=${CLOUD_SOURCES:-google_drive}
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
+      - GOOGLE_REDIRECT_URI=${GOOGLE_REDIRECT_URI:-http://localhost:8000/api/auth/google/callback}
+      - DROPBOX_APP_KEY=${DROPBOX_APP_KEY:-}
+      - DROPBOX_APP_SECRET=${DROPBOX_APP_SECRET:-}
+      - ONEDRIVE_CLIENT_ID=${ONEDRIVE_CLIENT_ID:-}
+      - ONEDRIVE_CLIENT_SECRET=${ONEDRIVE_CLIENT_SECRET:-}
+      - ONEDRIVE_REDIRECT_URI=${ONEDRIVE_REDIRECT_URI:-http://localhost:8000/api/auth/onedrive/callback}
+
+  frontend:
+    build: ./frontend
+    container_name: duplication-frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+volumes:
+  data:
+    driver: local
